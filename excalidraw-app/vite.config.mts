@@ -139,6 +139,8 @@ const lazyChunksPlugin = (
 export default defineConfig(({ mode }) => {
   // To load .env variables
   const envVars = loadEnv(mode, `../`);
+  const isGitHubPages = process.env.GITHUB_PAGES === "true";
+  const base = isGitHubPages ? "/excalitabs/" : "/";
   // mermaid (+ its many deps & per-diagram chunks) is lazy-loaded and large,
   // so we don't precache it (the app caches it once the TTD dialog is opened,
   // see `cacheMermaidChunks`). Populated at build time by `lazyChunksPlugin`.
@@ -153,6 +155,7 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    base,
     server: {
       port: Number(envVars.VITE_APP_PORT || 3000),
       // open the browser
@@ -216,7 +219,9 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       Sitemap({
-        hostname: "https://excalidraw.com",
+        hostname: isGitHubPages
+          ? "https://1ucas.github.io/excalitabs/"
+          : "https://excalidraw.com",
         outDir: "build",
         exclude: ["/404"],
         changefreq: "monthly",
@@ -376,10 +381,10 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 2.3 * 1024 ** 2, // 2.3MB
         },
         manifest: {
-          short_name: "Excalidraw",
-          name: "Excalidraw",
+          short_name: "ExcaliTabs",
+          name: "ExcaliTabs — Excalidraw with drawing tabs",
           description:
-            "Excalidraw is a whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.",
+            "A local-first Excalidraw experiment for keeping multiple drawings open in one session.",
           icons: [
             {
               src: "android-chrome-512x512.png",
@@ -413,14 +418,14 @@ export default defineConfig(({ mode }) => {
               type: "image/png",
             },
           ],
-          start_url: "/",
-          id: "excalidraw",
+          start_url: ".",
+          id: "excalitabs",
           display: "standalone",
           theme_color: "#121212",
           background_color: "#ffffff",
           file_handlers: [
             {
-              action: "/",
+              action: ".",
               accept: {
                 "application/vnd.excalidraw+json": [".excalidraw"],
               },
@@ -428,32 +433,32 @@ export default defineConfig(({ mode }) => {
           ],
           screenshots: [
             {
-              src: "/screenshots/virtual-whiteboard.png",
+              src: "screenshots/virtual-whiteboard.png",
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/wireframe.png",
+              src: "screenshots/wireframe.png",
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/illustration.png",
+              src: "screenshots/illustration.png",
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/shapes.png",
+              src: "screenshots/shapes.png",
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/collaboration.png",
+              src: "screenshots/collaboration.png",
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/export.png",
+              src: "screenshots/export.png",
               type: "image/png",
               sizes: "462x945",
             },
