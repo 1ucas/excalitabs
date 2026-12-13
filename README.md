@@ -16,7 +16,7 @@
 
 <div align="center">
   <a href="https://1ucas.github.io/excalitabs/">
-    <img src="./public/excalitabs-bake.png" alt="A tabification machine turning Excalidraw canvases into ExcaliTabs" width="760" />
+    <img src="./public/excalitabs-astra.png" alt="The GPT-6.3 Astra robot presents three stacked ExcaliTabs drawings. Multiple drawings. One session." width="760" />
   </a>
 </div>
 
