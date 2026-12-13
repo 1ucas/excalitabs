@@ -61,7 +61,7 @@ import {
   isImageElement,
 } from "./typeChecks";
 import { getContainingFrame } from "./frame";
-import { getCornerRadius } from "./utils";
+import { getCornerRadius, getImageBorder } from "./utils";
 
 import { ShapeCache } from "./shape";
 import {
@@ -638,6 +638,21 @@ const drawElementOnCanvas = (
               element.width,
               element.height,
             );
+          }
+
+          if (element.showBorder) {
+            const { color, strokeWidth, inset, width, height, radius } =
+              getImageBorder(element);
+            context.filter = "none";
+            context.strokeStyle = color;
+            context.lineWidth = strokeWidth;
+            context.beginPath();
+            if (radius && context.roundRect) {
+              context.roundRect(inset, inset, width, height, radius);
+            } else {
+              context.rect(inset, inset, width, height);
+            }
+            context.stroke();
           }
         } else {
           drawImagePlaceholder(

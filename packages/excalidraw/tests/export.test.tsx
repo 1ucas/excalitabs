@@ -299,6 +299,20 @@ describe("export", () => {
     // in case of regressions, save the SVG to a file and visually compare to:
     // src/tests/fixtures/svg-image-exporting-reference.svg
     expect(svgText).toMatchSnapshot(`svg export output`);
+
+    const bordered = await exportScene({
+      type: "svg",
+      data: {
+        elements: [{ ...elements[0], showBorder: true }, elements[1]],
+        appState,
+        files,
+      },
+      config: { canvasBackgroundColor: false },
+    });
+    const borders = bordered.querySelectorAll("use + rect");
+    expect(borders).toHaveLength(1);
+    expect(borders[0].getAttribute("width")).toBe("98.5");
+    expect(borders[0].getAttribute("fill")).toBe("none");
   });
 });
 

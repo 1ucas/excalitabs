@@ -191,6 +191,14 @@ body.excalidraw-cursor-resize * {
       display: block;
     }
 
+    .image-border-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+
     .control-label input {
       display: block;
       width: 100%;

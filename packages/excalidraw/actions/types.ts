@@ -107,6 +107,7 @@ export type ActionName =
   | "ungroup"
   | "goToCollaborator"
   | "addToLibrary"
+  | "changeImageBorder"
   | "changeRoundness"
   | "alignTop"
   | "alignBottom"

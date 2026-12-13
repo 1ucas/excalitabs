@@ -210,6 +210,7 @@ export type ExcalidrawImageElement = _ExcalidrawElementBase &
     scale: [number, number];
     /** whether an element is cropped */
     crop: ImageCrop | null;
+    showBorder?: boolean;
   }>;
 
 export type InitializedExcalidrawImageElement = MarkNonNullable<

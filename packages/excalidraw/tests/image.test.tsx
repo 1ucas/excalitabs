@@ -1,16 +1,18 @@
 import { MIME_TYPES, randomId, reseed } from "@excalidraw/common";
+import { elementWithCanvasCache } from "@excalidraw/element";
 
 import type { FileId } from "@excalidraw/element/types";
 
 import * as blobModule from "../data/blob";
 import * as filesystemModule from "../data/filesystem";
-import { Excalidraw } from "../index";
+import { restoreElements } from "../data/restore";
+import { CaptureUpdateAction, Excalidraw } from "../index";
 import { createPasteEvent } from "../clipboard";
 
 import { API } from "./helpers/api";
 import { mockMultipleHTMLImageElements } from "./helpers/mocks";
-import { UI } from "./helpers/ui";
-import { render, waitFor } from "./test-utils";
+import { Keyboard, UI } from "./helpers/ui";
+import { fireEvent, render, screen, waitFor } from "./test-utils";
 import { GlobalTestState } from "./test-utils";
 import {
   DEER_IMAGE_DIMENSIONS,
@@ -34,6 +36,40 @@ const setupImageTest = async (
 
   mockMultipleHTMLImageElements(sizes.map((size) => [size.width, size.height]));
 };
+
+it("toggles a border on just the selected image and restores it with the scene", async () => {
+  await render(<Excalidraw autoFocus handleKeyboardGlobally />);
+  const image = API.createElement({ type: "image", fileId: "shared" });
+  const copy = API.createElement({ type: "image", fileId: "shared", x: 200 });
+  h.app.imageCache.set(image.fileId!, {
+    image: h.app.ownerDocument.createElement("img"),
+    mimeType: MIME_TYPES.png,
+  });
+  API.updateScene({
+    elements: [image, copy],
+    appState: { selectedElementIds: { [image.id]: true } },
+    captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+  });
+
+  const toggle = () => screen.getByRole("checkbox", { name: "Image border" });
+  expect(toggle()).not.toBeChecked();
+  fireEvent.click(toggle());
+  expect(toggle()).toBeChecked();
+  const bitmap = elementWithCanvasCache.get(API.getElement(image))?.canvas;
+  expect(bitmap?.getContext("2d")?.stroke).toHaveBeenCalledTimes(1);
+  const restored = restoreElements(h.elements, null);
+  expect(restored[0]).toMatchObject({ showBorder: true });
+  expect(restored[1]).toMatchObject({ showBorder: false });
+
+  Keyboard.undo();
+  expect(toggle()).not.toBeChecked();
+  Keyboard.redo();
+  expect(toggle()).toBeChecked();
+  fireEvent.click(toggle());
+  expect(toggle()).not.toBeChecked();
+  API.setSelectedElements([image, copy]);
+  expect(screen.queryByLabelText("Image border")).toBeNull();
+});
 
 describe("resizeImageFile", () => {
   beforeEach(() => {

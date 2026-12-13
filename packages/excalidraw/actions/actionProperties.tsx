@@ -114,6 +114,7 @@ import { IconButton } from "../components/IconButton";
 import { ColorPicker } from "../components/ColorPicker/ColorPicker";
 import { FontPicker } from "../components/FontPicker/FontPicker";
 import { IconPicker } from "../components/IconPicker";
+import { Switch } from "../components/Switch";
 import { Range } from "../components/Range";
 import {
   ArrowheadArrowIcon,
@@ -2095,6 +2096,37 @@ export const actionChangeVerticalAlign = register<VerticalAlign>({
           />
         </div>
       </fieldset>
+    );
+  },
+});
+
+export const actionChangeImageBorder = register<boolean>({
+  name: "changeImageBorder",
+  label: "labels.imageBorder",
+  trackEvent: false,
+  perform: (elements, appState, showBorder) => ({
+    elements: changeProperty(elements, appState, (element) =>
+      element.type === "image"
+        ? newElementWith(element, { showBorder })
+        : element,
+    ),
+    captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+  }),
+  PanelComponent: ({ appState, updateData, app }) => {
+    const [image] = app.scene.getSelectedElements(appState);
+    if (image?.type !== "image") {
+      return null;
+    }
+    const name = `image-border-${app.id}`;
+    return (
+      <div className="image-border-control">
+        <label htmlFor={name}>{t("labels.imageBorder")}</label>
+        <Switch
+          name={name}
+          checked={!!image.showBorder}
+          onChange={updateData}
+        />
+      </div>
     );
   },
 });

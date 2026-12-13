@@ -65,6 +65,7 @@ import type {
   ExcalidrawElement,
   ExcalidrawEllipseArcElement,
   ExcalidrawFreeDrawElement,
+  ExcalidrawImageElement,
   ExcalidrawLinearElement,
   ExcalidrawRectanguloidElement,
 } from "./types";
@@ -697,6 +698,21 @@ export const getCornerRadius = (x: number, element: ExcalidrawElement) => {
   }
 
   return 0;
+};
+
+// Keep the stroke inside the visible crop so it never expands export bounds.
+export const getImageBorder = (element: ExcalidrawImageElement) => {
+  const size = Math.min(element.width, element.height);
+  const strokeWidth = Math.min(1.5, size / 2);
+  const inset = strokeWidth / 2;
+  return {
+    color: "#868e96",
+    strokeWidth,
+    inset,
+    width: element.width - strokeWidth,
+    height: element.height - strokeWidth,
+    radius: Math.max(0, getCornerRadius(size, element) - inset),
+  };
 };
 
 const getDiagonalsForBindableElement = (

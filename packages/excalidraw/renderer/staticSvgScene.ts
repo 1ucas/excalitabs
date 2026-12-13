@@ -35,7 +35,11 @@ import {
 
 import { getContainingFrame, isFrameClippable } from "@excalidraw/element";
 
-import { getCornerRadius, isPathALoop } from "@excalidraw/element";
+import {
+  getCornerRadius,
+  getImageBorder,
+  isPathALoop,
+} from "@excalidraw/element";
 
 import { ShapeCache } from "@excalidraw/element";
 import {
@@ -698,6 +702,20 @@ const renderElementToSvg = (
         }
 
         g.appendChild(use);
+        if (element.showBorder) {
+          const border = getImageBorder(element);
+          const rect = svgRoot.ownerDocument.createElementNS(SVG_NS, "rect");
+          rect.setAttribute("x", `${normalizedCropX + border.inset}`);
+          rect.setAttribute("y", `${normalizedCropY + border.inset}`);
+          rect.setAttribute("width", `${border.width}`);
+          rect.setAttribute("height", `${border.height}`);
+          rect.setAttribute("rx", `${border.radius}`);
+          rect.setAttribute("fill", "none");
+          rect.setAttribute("stroke", border.color);
+          rect.setAttribute("stroke-width", `${border.strokeWidth}`);
+          rect.setAttribute("opacity", `${opacity}`);
+          g.appendChild(rect);
+        }
         g.setAttribute(
           "transform",
           `translate(${offsetX - normalizedCropX} ${
