@@ -218,16 +218,16 @@ export default defineConfig(({ mode }) => {
       assetsInlineLimit: 0,
     },
     plugins: [
-      Sitemap({
-        hostname: isGitHubPages
-          ? "https://1ucas.github.io/excalitabs/"
-          : "https://excalidraw.com",
-        outDir: "build",
-        exclude: ["/404"],
-        changefreq: "monthly",
-        // its static in public folder
-        generateRobotsTxt: false,
-      }),
+      // The sitemap plugin generates root-relative URLs outside the Pages project.
+      !isGitHubPages &&
+        Sitemap({
+          hostname: "https://excalidraw.com",
+          outDir: "build",
+          exclude: ["/404"],
+          changefreq: "monthly",
+          // its static in public folder
+          generateRobotsTxt: false,
+        }),
       woff2BrowserPlugin(),
       lazyChunksPlugin(
         /[\\/]node_modules[\\/]@excalidraw[\\/]mermaid-to-excalidraw[\\/]/,
@@ -261,9 +261,9 @@ export default defineConfig(({ mode }) => {
           // network, so that unknown paths get the server's 404.
           // To add a path, add it to APP_ROUTES.
           navigateFallbackAllowlist: [
-            /^\/(\?|$)/,
+            new RegExp(`^${base}(\\?|$)`),
             ...Object.values(APP_ROUTES).map(
-              (route) => new RegExp(`^${route}(\\?|$)`),
+              (route) => new RegExp(`^${base}${route.slice(1)}(\\?|$)`),
             ),
           ],
           // don't precache fonts, locales and separate chunks

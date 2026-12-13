@@ -72,11 +72,13 @@ The supplied English and Portuguese social copy is kept in [`showcase/linkedin-p
 This fork keeps the original Excalidraw monorepo workflow:
 
 ```bash
-corepack yarn install --frozen-lockfile
-corepack yarn start
+pnpm install --frozen-lockfile
+pnpm start
 ```
 
 Then open the local URL printed by Vite.
+
+To build the GitHub Pages showcase locally, run `GITHUB_PAGES=true pnpm --dir excalidraw-app build`. Serve the resulting `excalidraw-app/build` directory at `/excalitabs/`.
 
 ## Upstream and license
 
