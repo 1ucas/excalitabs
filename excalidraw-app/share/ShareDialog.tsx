@@ -19,6 +19,7 @@ import { KEYS, getFrame } from "@excalidraw/common";
 import { useEffect, useRef } from "react";
 
 import { atom, useAtom, useAtomValue } from "../app-jotai";
+import { RELAY_ONLY } from "../app_constants";
 import { activeRoomLinkAtom } from "../collab/Collab";
 
 import "./ShareDialog.scss";
@@ -180,6 +181,12 @@ const ShareDialogPicker = (props: ShareDialogProps) => {
       <div className="ShareDialog__picker__description">
         <div style={{ marginBottom: "1em" }}>{t("roomDialog.desc_intro")}</div>
         {t("roomDialog.desc_privacy")}
+        {RELAY_ONLY && (
+          <p>
+            Keep this session open while others join. Images and room history
+            require storage, which is unavailable on this server.
+          </p>
+        )}
       </div>
 
       <div className="ShareDialog__picker__button">

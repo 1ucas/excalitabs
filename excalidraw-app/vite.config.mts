@@ -156,6 +156,19 @@ export default defineConfig(({ mode }) => {
       },
     },
     base,
+    // A static Pages build has no relay or storage of its own. Only use
+    // services explicitly supplied by the showcase operator.
+    define: isGitHubPages
+      ? {
+          "import.meta.env.VITE_APP_WS_SERVER_URL": JSON.stringify(
+            process.env.VITE_APP_WS_SERVER_URL || "",
+          ),
+          "import.meta.env.VITE_APP_FIREBASE_CONFIG": JSON.stringify(
+            process.env.VITE_APP_FIREBASE_CONFIG || "{}",
+          ),
+          "import.meta.env.VITE_APP_INLINE_SHARE": "true",
+        }
+      : {},
     server: {
       port: Number(envVars.VITE_APP_PORT || 3000),
       // open the browser

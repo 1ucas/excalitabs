@@ -117,6 +117,7 @@ import {
   isCollaborationLink,
 } from "./data";
 
+import { createSnapshotLink, readSnapshotLink } from "./data/snapshotLink";
 import { updateStaleImageStatuses } from "./data/FileManager";
 import { FileStatusStore } from "./data/fileStatusStore";
 import {
@@ -253,6 +254,19 @@ const initializeScene = async (opts: {
   };
 
   const roomLinkData = getCollaborationLinkData(window.location.href);
+  if (roomLinkData && !opts.collabAPI) {
+    return {
+      scene: {
+        ...scene,
+        appState: {
+          ...scene.appState,
+          isLoading: false,
+          errorMessage: "Live collaboration is unavailable on this site.",
+        },
+      },
+      isExternalScene: false,
+    };
+  }
   const isExternalScene = !!(id || jsonBackendMatch || roomLinkData);
   if (isExternalScene) {
     if (jsonBackendMatch) {
@@ -279,10 +293,29 @@ const initializeScene = async (opts: {
     }
     scene.scrollToContent = true;
     if (!roomLinkData) {
-      window.history.replaceState({}, APP_NAME, window.location.origin);
+      window.history.replaceState({}, APP_NAME, window.location.pathname);
+    }
+  } else if (window.location.hash.startsWith("#snapshot=")) {
+    const hash = window.location.hash;
+    window.history.replaceState({}, APP_NAME, window.location.pathname);
+    try {
+      const data = await readSnapshotLink(hash);
+      return { scene: data, isExternalScene: false, createNewDrawing: true };
+    } catch {
+      return {
+        scene: {
+          ...scene,
+          appState: {
+            ...scene.appState,
+            isLoading: false,
+            errorMessage: t("alerts.invalidSceneUrl"),
+          },
+        },
+        isExternalScene: false,
+      };
     }
   } else if (externalUrlMatch) {
-    window.history.replaceState({}, APP_NAME, window.location.origin);
+    window.history.replaceState({}, APP_NAME, window.location.pathname);
 
     const url = externalUrlMatch[1];
     try {
@@ -351,7 +384,8 @@ const ExcalidrawWrapper = () => {
   const excalidrawAPI = useExcalidrawAPI();
 
   const [errorMessage, setErrorMessage] = useState("");
-  const isCollabDisabled = isRunningInIframe();
+  const isCollabDisabled =
+    isRunningInIframe() || import.meta.env.VITE_APP_WS_SERVER_URL === "";
 
   const { editorTheme, appTheme, setAppTheme } = useHandleAppTheme();
 
@@ -401,7 +435,7 @@ const ExcalidrawWrapper = () => {
   const [, setShareDialogState] = useAtom(shareDialogStateAtom);
   const [collabAPI] = useAtom(collabAPIAtom);
   const [isCollaborating] = useAtomWithInitialValue(isCollaboratingAtom, () => {
-    return isCollaborationLink(window.location.href);
+    return !isCollabDisabled && isCollaborationLink(window.location.href);
   });
   const collabError = useAtomValue(collabErrorIndicatorAtom);
   const userToFollow = useAtomValue(userToFollowAtom);
@@ -471,6 +505,11 @@ const ExcalidrawWrapper = () => {
   const loadImages = useCallback(
     (data: ResolutionType<typeof initializeScene>, isInitialLoad = false) => {
       if (!data.scene || !excalidrawAPI) {
+        return;
+      }
+
+      if (data.createNewDrawing && data.scene.files) {
+        excalidrawAPI.addFiles(Object.values(data.scene.files));
         return;
       }
 
@@ -1144,7 +1183,10 @@ const ExcalidrawWrapper = () => {
       throw new Error(t("alerts.cannotExportEmptyCanvas"));
     }
     try {
-      const { url, errorMessage } = await exportToBackend(
+      const exportLink = import.meta.env.VITE_APP_INLINE_SHARE
+        ? createSnapshotLink
+        : exportToBackend;
+      const { url, errorMessage } = await exportLink(
         exportedElements,
         {
           ...appState,
@@ -1192,11 +1234,13 @@ const ExcalidrawWrapper = () => {
   const isCollabAvailable =
     !isCollabDisabled && (!isOffline || isCollaborating);
 
+  const canShare = isCollabAvailable || !!import.meta.env.VITE_APP_INLINE_SHARE;
+
   useEffect(() => {
-    if (!isCollabAvailable) {
+    if (!canShare) {
       setShareDialogState({ isOpen: false });
     }
-  }, [isCollabAvailable, setShareDialogState]);
+  }, [canShare, setShareDialogState]);
 
   const localStorageQuotaExceeded = useAtomValue(localStorageQuotaExceededAtom);
 
@@ -1389,7 +1433,7 @@ const ExcalidrawWrapper = () => {
           }
         }}
       >
-        {collabAPI && isCollabAvailable && (
+        {canShare && (
           <Region area="top-right">
             {/* not while collaborating (the collaborator list needs the
                 room); first to go once it doesn't fit */}
@@ -1422,6 +1466,11 @@ const ExcalidrawWrapper = () => {
         <AppMainMenu
           activeDrawingId={drawingsState.activeDrawingId}
           drawings={drawingsState.drawings}
+          onShare={
+            canShare
+              ? () => setShareDialogState({ isOpen: true, type: "share" })
+              : undefined
+          }
           onLoadScene={onLoadSceneAsDrawing}
           onCollabDialogOpen={onCollabDialogOpen}
           isCollaborating={isCollaborating}
@@ -1495,6 +1544,11 @@ const ExcalidrawWrapper = () => {
         {latestShareableLink && (
           <ShareableLinkDialog
             link={latestShareableLink}
+            description={
+              import.meta.env.VITE_APP_INLINE_SHARE
+                ? "The link contains a copy of this drawing. Anyone with the full link can open it. No upload is required."
+                : undefined
+            }
             onCloseRequest={() => setLatestShareableLink(null)}
             setErrorMessage={setErrorMessage}
           />
@@ -1504,7 +1558,7 @@ const ExcalidrawWrapper = () => {
         )}
 
         <ShareDialog
-          collabAPI={collabAPI}
+          collabAPI={isCollabAvailable ? collabAPI : null}
           onExportToBackend={async () => {
             if (excalidrawAPI) {
               try {
@@ -1575,7 +1629,7 @@ const ExcalidrawWrapper = () => {
             {
               label: t("labels.share"),
               category: DEFAULT_CATEGORIES.app,
-              predicate: isCollabAvailable,
+              predicate: canShare,
               icon: share,
               keywords: [
                 "link",

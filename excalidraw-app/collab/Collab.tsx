@@ -69,6 +69,7 @@ import {
   FILE_UPLOAD_MAX_BYTES,
   FIREBASE_STORAGE_PREFIXES,
   INITIAL_SCENE_UPDATE_TIMEOUT,
+  RELAY_ONLY,
   LOAD_IMAGES_TIMEOUT,
   WS_SUBTYPES,
   SYNC_FULL_SCENE_INTERVAL_MS,
@@ -344,6 +345,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
 
     if (
       this.isCollaborating() &&
+      !RELAY_ONLY &&
       (this.fileManager.shouldPreventUnload(syncableElements) ||
         !isSavedToFirebase(this.portal, syncableElements))
     ) {
@@ -434,7 +436,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
       // that could have been saved in other tabs while we were collaborating
       resetBrowserStateVersions();
 
-      window.history.pushState({}, APP_NAME, window.location.origin);
+      window.history.pushState({}, APP_NAME, window.location.pathname);
       this.destroySocketClient();
 
       LocalData.fileStorage.reset();
@@ -484,6 +486,9 @@ class Collab extends PureComponent<CollabProps, CollabState> {
      */
     forceFetchFiles?: boolean;
   }) => {
+    if (RELAY_ONLY) {
+      return this.fileManager.getFiles([]);
+    }
     const unfetchedImages = opts.elements
       .filter((element) => {
         return (

@@ -21,7 +21,7 @@ import type {
   DataURL,
 } from "@excalidraw/excalidraw/types";
 
-import { FILE_CACHE_MAX_AGE_SEC } from "../app_constants";
+import { FILE_CACHE_MAX_AGE_SEC, RELAY_ONLY } from "../app_constants";
 
 import { getSyncableElements } from "./syncable";
 
@@ -194,6 +194,7 @@ export const saveToFirebase = async (
 ) => {
   const { roomId, roomKey, socket } = portal;
   if (
+    RELAY_ONLY ||
     // bail if no room exists as there's nothing we can do at this point
     !roomId ||
     !roomKey ||
@@ -254,6 +255,9 @@ export const loadFromFirebase = async (
   roomKey: string,
   socket: Socket | null,
 ): Promise<readonly SyncableExcalidrawElement[] | null> => {
+  if (RELAY_ONLY) {
+    return null;
+  }
   const { firestore, doc, getDoc } = await _loadFirestore();
   const docRef = doc(firestore, "scenes", roomId);
   const docSnap = await getDoc(docRef);

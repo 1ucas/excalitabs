@@ -13,6 +13,7 @@ import "./ShareableLinkDialog.scss";
 
 export type ShareableLinkDialogProps = {
   link: string;
+  description?: string;
 
   onCloseRequest: () => void;
   setErrorMessage: (error: string) => void;
@@ -20,6 +21,7 @@ export type ShareableLinkDialogProps = {
 
 export const ShareableLinkDialog = ({
   link,
+  description,
   onCloseRequest,
   setErrorMessage,
 }: ShareableLinkDialogProps) => {
@@ -61,7 +63,7 @@ export const ShareableLinkDialog = ({
           />
         </div>
         <div className="ShareableLinkDialog__description">
-          🔒 {t("alerts.uploadedSecurly")}
+          {description ?? <>🔒 {t("alerts.uploadedSecurly")}</>}
         </div>
       </div>
     </Dialog>

@@ -71,3 +71,8 @@ export const COOKIES = {
 export const isExcalidrawPlusSignedUser = document.cookie.includes(
   COOKIES.AUTH_STATE_COOKIE,
 );
+
+// A relay can synchronize active peers even without persistent room storage.
+export const RELAY_ONLY =
+  import.meta.env.VITE_APP_INLINE_SHARE &&
+  import.meta.env.VITE_APP_FIREBASE_CONFIG === "{}";

@@ -1,5 +1,6 @@
 import {
   loginIcon,
+  share,
   ExcalLogo,
   eyeIcon,
   LoadIcon,
@@ -24,6 +25,7 @@ import type { LocalDrawing } from "../data/drawings";
 export const AppMainMenu: React.FC<{
   activeDrawingId: string;
   drawings: readonly LocalDrawing[];
+  onShare?: () => void;
   onLoadScene: () => void;
   onCollabDialogOpen: () => any;
   isCollaborating: boolean;
@@ -61,6 +63,11 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.SaveToActiveFile />
       <MainMenu.DefaultItems.Export />
       <MainMenu.DefaultItems.SaveAsImage />
+      {isMobile && props.onShare && (
+        <MainMenu.Item icon={share} onSelect={props.onShare}>
+          {t("labels.share")}
+        </MainMenu.Item>
+      )}
       {props.isCollabEnabled && (
         <MainMenu.DefaultItems.LiveCollaborationTrigger
           isCollaborating={props.isCollaborating}

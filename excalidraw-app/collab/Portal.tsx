@@ -23,7 +23,12 @@ import type {
   SocketId,
 } from "@excalidraw/excalidraw/types";
 
-import { WS_EVENTS, FILE_UPLOAD_TIMEOUT, WS_SUBTYPES } from "../app_constants";
+import {
+  WS_EVENTS,
+  FILE_UPLOAD_TIMEOUT,
+  WS_SUBTYPES,
+  RELAY_ONLY,
+} from "../app_constants";
 
 import { isSyncableElement } from "../data/syncable";
 
@@ -284,6 +289,9 @@ class Portal {
   }
 
   queueFileUpload = throttle(async () => {
+    if (RELAY_ONLY) {
+      return;
+    }
     try {
       await this.collab.fileManager.saveFiles({
         elements: this.collab.excalidrawAPI.getSceneElementsIncludingDeleted(),

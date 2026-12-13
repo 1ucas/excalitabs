@@ -37,6 +37,8 @@ jobs:
         working-directory: excalidraw-app
         env:
           GITHUB_PAGES: "true"
+          VITE_APP_WS_SERVER_URL: ${{ vars.VITE_APP_WS_SERVER_URL }}
+          VITE_APP_FIREBASE_CONFIG: ${{ vars.VITE_APP_FIREBASE_CONFIG }}
         run: pnpm build
 
       - name: Configure GitHub Pages

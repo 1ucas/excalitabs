@@ -47,17 +47,22 @@ On phones, the same drawings are available from **Main menu → Drawings**.
 | Mobile UI | A dedicated drawings submenu with selection, creation, and deletion. |
 | Collaboration safety | Prevents switching drawings during a live collaboration session. |
 
-The contribution-ready implementation lives on [`master`](https://github.com/1ucas/excalitabs/tree/master). This branch adds only the showcase branding, assets, copy, and GitHub Pages workflow on top.
+The [master branch](https://github.com/1ucas/excalitabs/tree/master) tracks Excalidraw with drawing tabs and optional image borders. The [showcase branch](https://github.com/1ucas/excalitabs/tree/codex/github-pages-showcase) adds the ExcaliTabs welcome screen, favicon, GitHub Pages deployment and sharing support for static hosting.
 
-## Validation
+## Sharing on GitHub Pages
 
-The clean Tabs patch is verified with:
+Choose **Share → Export to Link** to send a copy of the active drawing, including its images. The browser compresses and encrypts the drawing, then puts both the payload and key in the URL fragment. Anyone with the full link can open it. No drawing upload is needed. Changes made after sharing stay local.
 
-- TypeScript type checking, ESLint, and Prettier
-- 1,599 passing tests across 111 test files
-- a production Vite build
-- desktop and phone browser checks
-- real scene-isolation checks across drawing creation, switching, rename, deletion, and reload persistence
+Links can be long. If the link exceeds 1 MiB or a messaging app truncates it, save and share an `.excalidraw` file instead.
+
+### Live collaboration
+
+GitHub Pages serves static files. Live editing also needs a running [Excalidraw room server](https://github.com/excalidraw/excalidraw-room). The **Start session** control appears when a relay is configured.
+
+1. Host the room server with HTTPS and WebSocket support. Set its `CORS_ORIGIN` to the site origin, e.g. `https://1ucas.github.io`.
+2. Set the GitHub Actions repository variable `VITE_APP_WS_SERVER_URL` to the server's HTTPS URL.
+3. For image synchronization and room persistence, set `VITE_APP_FIREBASE_CONFIG` to your Firebase web client configuration JSON with Firestore and Storage configured. These values ship to browsers. Never use service account credentials. With only the room server, participants can edit shapes and text while the room is active. Keep a participant connected and save a local copy before leaving.
+4. Rebuild the showcase with the **Deploy ExcaliTabs showcase** workflow. To test locally, pass the same variables to the Pages build command below.
 
 ## Project story
 
