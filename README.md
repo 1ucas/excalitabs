@@ -16,7 +16,7 @@
 
 <div align="center">
   <a href="https://1ucas.github.io/excalitabs/">
-    <img src="./public/excalitabs-astra-6-3.png" alt="The Astra 6.3 robot presents three stacked ExcaliTabs drawings. Multiple drawings. One session." width="760" />
+    <img src="./public/excalitabs-product.png" alt="ExcaliTabs — Every idea gets a tab. A sketch, a wireframe and a flowchart are open in separate tabs." width="760" />
   </a>
 </div>
 
