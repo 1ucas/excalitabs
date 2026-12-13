@@ -35,7 +35,7 @@ import {
 import polyfill from "@excalidraw/excalidraw/polyfill";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadFromBlob } from "@excalidraw/excalidraw/data/blob";
-import { loadFromJSON } from "@excalidraw/excalidraw/data";
+import { loadFromJSON } from "@excalidraw/excalidraw/data/json";
 import { t } from "@excalidraw/excalidraw/i18n";
 
 import {
@@ -929,7 +929,10 @@ const ExcalidrawWrapper = () => {
             // a text edit goes on through the sync: its editor takes the
             // synced text, or closes if the text is gone
             appState: localDataState.appState && {
-              ...restoreAppState(localDataState.appState, excalidrawAPI.getAppState()),
+              ...restoreAppState(
+                localDataState.appState,
+                excalidrawAPI.getAppState(),
+              ),
               editingTextElement:
                 excalidrawAPI.getAppState().editingTextElement,
             },

@@ -3,9 +3,7 @@ import { queryByTestId } from "@testing-library/react";
 import { vi } from "vitest";
 
 import { reseed } from "@excalidraw/common";
-import { CaptureUpdateAction } from "@excalidraw/element";
-
-import "@excalidraw/utils/test-utils";
+import { CaptureUpdateAction } from "@excalidraw/history";
 
 import type { ExcalidrawElement } from "@excalidraw/element/types";
 

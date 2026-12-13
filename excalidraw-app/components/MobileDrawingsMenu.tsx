@@ -5,7 +5,7 @@ import {
   file as fileIcon,
   PlusIcon,
 } from "@excalidraw/excalidraw/components/icons";
-import { useExcalidrawSetAppState } from "@excalidraw/excalidraw/components/App";
+import { useExcalidrawSetAppState } from "@excalidraw/excalidraw/components/App.context";
 import { MainMenu } from "@excalidraw/excalidraw/index";
 import React from "react";
 
